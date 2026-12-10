@@ -1,0 +1,13 @@
+com\littlesquares\game\JwtTokens$GamePrincipal.class
+com\littlesquares\game\PlayerProfile.class
+com\littlesquares\game\GameApplication.class
+com\littlesquares\game\RegistrationListener.class
+com\littlesquares\game\JwtTokens.class
+com\littlesquares\game\GameController$GameView.class
+com\littlesquares\game\GameRules.class
+com\littlesquares\contracts\UserRegisteredEvent.class
+com\littlesquares\game\GameController$MoveRequest.class
+com\littlesquares\game\GameController.class
+com\littlesquares\game\GameRecord.class
+com\littlesquares\game\GameRepository.class
+com\littlesquares\game\PlayerRepository.class

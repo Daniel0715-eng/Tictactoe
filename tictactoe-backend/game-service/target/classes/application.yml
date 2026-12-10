@@ -1,0 +1,26 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/tictactoe_game}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: game-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.littlesquares.contracts
+        spring.json.value.default.type: com.littlesquares.contracts.UserRegisteredEvent
+        spring.json.use.type.headers: false
+
+app:
+  jwt-secret: ${JWT_SECRET:bG9jYWwtb25seS1zZWNyZXQtY2hhbmdlLW1lLXRvLWEtMzItYnl0ZS1rZXk=}

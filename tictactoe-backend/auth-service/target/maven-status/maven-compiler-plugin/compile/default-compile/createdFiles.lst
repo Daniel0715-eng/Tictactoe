@@ -1,0 +1,13 @@
+com\littlesquares\auth\AuthController.class
+com\littlesquares\auth\UserRepository.class
+com\littlesquares\auth\EntraTokenVerifier.class
+com\littlesquares\auth\UserAccount.class
+com\littlesquares\auth\AuthApplication.class
+com\littlesquares\auth\AuthController$SignupRequest.class
+com\littlesquares\auth\AuthController$AuthResponse.class
+com\littlesquares\auth\AuthController$UserView.class
+com\littlesquares\contracts\UserRegisteredEvent.class
+com\littlesquares\auth\AuthController$SsoRequest.class
+com\littlesquares\auth\EntraIdentity.class
+com\littlesquares\auth\AuthController$SigninRequest.class
+com\littlesquares\auth\JwtTokens.class

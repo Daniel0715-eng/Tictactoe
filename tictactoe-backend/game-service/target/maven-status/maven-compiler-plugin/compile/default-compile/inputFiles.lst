@@ -1,0 +1,10 @@
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\contracts\UserRegisteredEvent.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\GameApplication.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\GameController.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\GameRecord.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\GameRepository.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\GameRules.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\JwtTokens.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\PlayerProfile.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\PlayerRepository.java
+D:\tictcatoe\tictactoe-backend\game-service\src\main\java\com\littlesquares\game\RegistrationListener.java

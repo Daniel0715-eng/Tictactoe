@@ -1,0 +1,8 @@
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\auth\AuthApplication.java
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\auth\AuthController.java
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\auth\EntraIdentity.java
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\auth\EntraTokenVerifier.java
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\auth\JwtTokens.java
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\auth\UserAccount.java
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\auth\UserRepository.java
+D:\tictcatoe\tictactoe-backend\auth-service\src\main\java\com\littlesquares\contracts\UserRegisteredEvent.java
