@@ -8,16 +8,15 @@ From the project root in PowerShell, start the full application:
 docker compose -f .\tictactoe-backend\docker-compose.yml up --build -d
 ```
 
-Open [http://localhost](http://localhost). To stop the application:
+Open [http://localhost:5173](http://localhost:5173). To stop the application:
 
 ```powershell
 docker compose -f .\tictactoe-backend\docker-compose.yml down
 ```
 
 The local Compose configuration uses development defaults, so a `.env` file is
-not required. For custom credentials or Microsoft Entra sign-in, copy
-`.env.example` to `.env`, set the values, and follow the
-[deployment guide](tictactoe-backend/DEPLOYMENT.md).
+not required. To configure Google sign-in, copy `.env.example` to `.env`, set
+the Google client ID, and follow the [deployment guide](tictactoe-backend/DEPLOYMENT.md).
 
 ## Run the frontend separately
 

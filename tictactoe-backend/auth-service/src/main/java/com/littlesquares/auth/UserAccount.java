@@ -23,7 +23,7 @@ public class UserAccount {
     private String passwordHash;
 
     @Column(unique = true, length = 180)
-    private String entraSubject;
+    private String googleSubject;
 
     @Column(nullable = false)
     private Instant createdAt;
@@ -31,12 +31,12 @@ public class UserAccount {
     protected UserAccount() {
     }
 
-    public UserAccount(String email, String displayName, String passwordHash, String entraSubject) {
+    public UserAccount(String email, String displayName, String passwordHash, String googleSubject) {
         this.id = UUID.randomUUID();
         this.email = email.toLowerCase();
         this.displayName = displayName;
         this.passwordHash = passwordHash;
-        this.entraSubject = entraSubject;
+        this.googleSubject = googleSubject;
         this.createdAt = Instant.now();
     }
 
@@ -44,5 +44,5 @@ public class UserAccount {
     public String getEmail() { return email; }
     public String getDisplayName() { return displayName; }
     public String getPasswordHash() { return passwordHash; }
-    public String getEntraSubject() { return entraSubject; }
+    public String getGoogleSubject() { return googleSubject; }
 }

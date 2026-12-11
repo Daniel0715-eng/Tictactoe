@@ -1,16 +1,12 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  type Configuration,
-  PublicClientApplication,
-} from '@azure/msal-browser';
+import { useEffect, useState, type FormEvent } from 'react';
+import { GoogleOAuthProvider, googleLogout, useGoogleLogin } from '@react-oauth/google';
 import { authApi, gameApi, type AuthResult, type Game, type User } from './api';
 
 type AuthMode = 'signin' | 'signup';
 type StoredSession = { token: string; user: User };
 
 const sessionKey = 'little-squares-session';
-const tenantId = import.meta.env.VITE_ENTRA_TENANT_ID;
-const clientId = import.meta.env.VITE_ENTRA_CLIENT_ID;
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 function readSession(): StoredSession | null {
   try {
@@ -23,25 +19,19 @@ function readSession(): StoredSession | null {
 }
 
 export default function App() {
+  const content = <AppContent />;
+  return googleClientId ? (
+    <GoogleOAuthProvider clientId={googleClientId}>{content}</GoogleOAuthProvider>
+  ) : content;
+}
+
+function AppContent() {
   const [session, setSession] = useState<StoredSession | null>(readSession);
   const [mode, setMode] = useState<AuthMode>('signin');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [games, setGames] = useState<Game[]>([]);
   const [currentGame, setCurrentGame] = useState<Game | null>(null);
-
-  const entraClient = useMemo(() => {
-    if (!tenantId || !clientId) return null;
-    const config: Configuration = {
-      auth: {
-        clientId,
-        authority: `https://login.microsoftonline.com/${tenantId}`,
-        redirectUri: window.location.origin,
-      },
-      cache: { cacheLocation: 'sessionStorage' },
-    };
-    return new PublicClientApplication(config);
-  }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -82,22 +72,13 @@ export default function App() {
     }
   }
 
-  async function signInWithMicrosoft() {
-    if (!entraClient) {
-      setError('Microsoft sign-in requires VITE_ENTRA_TENANT_ID and VITE_ENTRA_CLIENT_ID in .env.local.');
-      return;
-    }
+  async function signInWithGoogle(idToken: string) {
     setBusy(true);
     setError('');
     try {
-      await entraClient.initialize();
-      const result = await entraClient.loginPopup({
-        scopes: ['openid', 'profile', 'email'],
-      });
-      if (!result.idToken) throw new Error('Microsoft did not return an ID token.');
-      await completeLogin(await authApi.sso(result.idToken));
+      await completeLogin(await authApi.googleSso(idToken));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Microsoft sign-in failed.');
+      setError(cause instanceof Error ? cause.message : 'Google sign-in failed.');
     } finally {
       setBusy(false);
     }
@@ -137,7 +118,10 @@ export default function App() {
 
   function signOut() {
     localStorage.removeItem(sessionKey);
+    googleLogout();
     setSession(null);
+    setMode('signin');
+    setBusy(false);
     setGames([]);
     setCurrentGame(null);
     setError('');
@@ -295,12 +279,24 @@ export default function App() {
             </button>
           </form>
           <div className="divider"><span>OR</span></div>
-          <button className="sso-button" onClick={signInWithMicrosoft} disabled={busy || !entraClient}>
-            <MicrosoftMark /> Continue with Microsoft
-          </button>
-          {!entraClient && (
+          {googleClientId ? (
+            <GoogleSignInButton
+              busy={busy}
+              onSuccess={(accessToken) => void signInWithGoogle(accessToken)}
+              onError={(message) => setError(message)}
+            />
+          ) : (
+            <button
+              className="sso-button"
+              onClick={() => setError('Google sign-in is not configured. Set GOOGLE_CLIENT_ID in .env, then rebuild the app.')}
+              disabled={busy}
+            >
+              <GoogleMark /> Continue with Google
+            </button>
+          )}
+          {!googleClientId && (
             <p className="auth-hint">
-              Set VITE_ENTRA_TENANT_ID and VITE_ENTRA_CLIENT_ID in .env.local to enable Microsoft sign-in.
+              Set GOOGLE_CLIENT_ID in the root .env, then rebuild the Docker app to enable Google sign-in.
             </p>
           )}
           <p className="auth-switch">
@@ -325,10 +321,38 @@ function gameStatus(status: Game['status']): string {
   }
 }
 
-function MicrosoftMark() {
+function GoogleMark() {
+  return <span className="google-mark" aria-hidden="true">G</span>;
+}
+
+function GoogleSignInButton({
+  busy,
+  onSuccess,
+  onError,
+}: {
+  busy: boolean;
+  onSuccess: (accessToken: string) => void;
+  onError: (message: string) => void;
+}) {
+  const signIn = useGoogleLogin({
+    flow: 'implicit',
+    scope: 'openid email profile',
+    prompt: 'select_account',
+    include_granted_scopes: false,
+    onSuccess: (result) => onSuccess(result.access_token),
+    onError: () => onError('Google sign-in failed. Please try again.'),
+    onNonOAuthError: () => onError('Google sign-in was cancelled or could not open.'),
+  });
+
   return (
-    <span className="ms-mark" aria-hidden="true">
-      <i /><i /><i /><i />
-    </span>
+    <button
+      className="sso-button"
+      type="button"
+      onClick={() => signIn({ prompt: 'select_account' })}
+      disabled={busy}
+    >
+      <GoogleMark /> {busy ? 'Signing in with Google…' : 'Continue with Google'}
+    </button>
   );
 }
+
