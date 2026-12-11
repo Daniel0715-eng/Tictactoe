@@ -26,15 +26,16 @@ public class AuthController {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokens jwtTokens;
-    private final EntraTokenVerifier entraVerifier;
+    private final GoogleTokenVerifier googleVerifier;
     private final KafkaTemplate<String, UserRegisteredEvent> kafka;
 
     public AuthController(UserRepository users, PasswordEncoder passwordEncoder, JwtTokens jwtTokens,
-            EntraTokenVerifier entraVerifier, KafkaTemplate<String, UserRegisteredEvent> kafka) {
+            GoogleTokenVerifier googleVerifier,
+            KafkaTemplate<String, UserRegisteredEvent> kafka) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokens = jwtTokens;
-        this.entraVerifier = entraVerifier;
+        this.googleVerifier = googleVerifier;
         this.kafka = kafka;
     }
 
@@ -64,16 +65,16 @@ public class AuthController {
         return response(user);
     }
 
-    @PostMapping("/sso")
+    @PostMapping("/sso/google")
     @Transactional
-    public AuthResponse sso(@Valid @RequestBody SsoRequest request) {
-        EntraIdentity identity = entraVerifier.verify(request.idToken());
-        String subject = identity.tenantId() + ":" + identity.objectId();
-        UserAccount user = users.findByEntraSubject(subject).orElseGet(() -> {
-            UserAccount created = new UserAccount(identity.email(), identity.displayName(), null, subject);
+    public AuthResponse googleSso(@Valid @RequestBody GoogleSsoRequest request) {
+        GoogleIdentity identity = googleVerifier.verifyAccessToken(request.accessToken());
+        UserAccount user = users.findByGoogleSubject(identity.subject()).orElseGet(() -> {
+            UserAccount created = new UserAccount(
+                    identity.email(), identity.displayName(), null, identity.subject());
             if (users.findByEmailIgnoreCase(identity.email()).isPresent()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "This email already has a password account. Sign in with email and password.");
+                        "This email already has an account. Sign in with its existing method.");
             }
             UserAccount saved = users.save(created);
             publishRegistration(saved);
@@ -113,7 +114,7 @@ public class AuthController {
     public record SigninRequest(@NotBlank @Email @Size(max = 254) String email,
             @NotBlank @Size(min = 8, max = 72) String password) {}
 
-    public record SsoRequest(@NotBlank String idToken) {}
+    public record GoogleSsoRequest(@NotBlank String accessToken) {}
     public record UserView(String id, String email, String displayName) {}
     public record AuthResponse(String token, UserView user) {}
 }

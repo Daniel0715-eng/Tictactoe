@@ -51,8 +51,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:-local-app-password}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       JWT_SECRET: ${JWT_SECRET:-bG9jYWwtb25seS1zZWNyZXQtY2hhbmdlLW1lLXRvLWEtMzItYnl0ZS1rZXk=}
-      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
-      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     depends_on:
       mysql:
         condition: service_healthy
@@ -84,11 +83,10 @@ services:
     build:
       context: ../tictactoe-frontend
       args:
-        VITE_ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
-        VITE_ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
       - target: 80
-        published: "${PORT:-80}"
+        published: "${PORT:-5173}"
         host_ip: "${FRONTEND_HOST:-0.0.0.0}"
     depends_on:
       - auth-service

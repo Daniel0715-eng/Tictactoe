@@ -66,10 +66,10 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
-  sso: (idToken: string) =>
-    request<AuthResult>(`${authUrl}/api/auth/sso`, {
+  googleSso: (idToken: string) =>
+    request<AuthResult>(`${authUrl}/api/auth/sso/google`, {
       method: 'POST',
-      body: JSON.stringify({ idToken }),
+      body: JSON.stringify({ accessToken: idToken }),
     }),
 };
 
